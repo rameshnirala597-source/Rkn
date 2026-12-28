@@ -1,0 +1,6 @@
+{
+  "name": "AI Photo Studio",
+  "description": "₹0 बजट वाला ऑफलाइन AI फोटो एडिटिंग स्टूडियो — ML Kit बैकग्राउंड रिमूवल, बैकग्राउंड बदलाव, हिंदी चैट इंटरफेस, तुलना स्लाइडर और JPG/PNG डाउनलोड।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

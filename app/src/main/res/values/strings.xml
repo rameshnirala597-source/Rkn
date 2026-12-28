@@ -1,0 +1,54 @@
+<resources>
+    <string name="app_name">AI Photo Studio</string>
+    <string name="studio_title">AI Photo Studio</string>
+    <string name="zero_cost_badge">₹0 • ऑफलाइन</string>
+    <string name="zero_cost_subtitle">100% मुफ्त • ऑन-डिवाइस AI • कोई पेड API नहीं</string>
+
+    <string name="action_upload">फोटो अपलोड</string>
+    <string name="action_download">डाउनलोड</string>
+    <string name="action_compare">तुलना</string>
+    <string name="action_undo">वापस</string>
+    <string name="action_redo">आगे</string>
+    <string name="action_reset">रीसेट</string>
+    <string name="action_share">शेयर</string>
+    <string name="action_info">₹0 जानकारी</string>
+    <string name="action_send">भेजें</string>
+    <string name="action_close">बंद करें</string>
+    <string name="action_done">हो गया</string>
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_apply">लागू करें</string>
+
+    <string name="chat_input_hint">हिंदी में बताएं: जैसे "बैकग्राउंड हटाओ" या "सफेद लगाओ"</string>
+    <string name="empty_title">आपका ₹0 AI फोटो स्टूडियो तैयार है</string>
+    <string name="empty_subtitle">गैलरी से फोटो चुनें या नीचे हिंदी में लिखकर तुरंत एडिट करें — सब कुछ आपके फोन पर ही मुफ्त होता है।</string>
+    <string name="empty_cta">गैलरी से फोटो चुनें</string>
+
+    <string name="tab_chat">चैट AI</string>
+    <string name="tab_bg">बैकग्राउंड</string>
+    <string name="tab_adjust">गुणवत्ता</string>
+    <string name="tab_brush">ब्रश/टूल</string>
+
+    <string name="bg_remove_title">बैकग्राउंड हटाएं (ML Kit AI)</string>
+    <string name="bg_transparent">पारदर्शी</string>
+    <string name="bg_blur">पोर्ट्रेट ब्लर</string>
+    <string name="bg_original">असली</string>
+    <string name="bg_custom_photo">गैलरी फोटो</string>
+
+    <string name="export_title">फोटो डाउनलोड करें</string>
+    <string name="export_png_title">PNG (उच्च गुणवत्ता / पारदर्शी)</string>
+    <string name="export_png_desc">पारदर्शी बैकग्राउंड और शार्प किनारों के लिए सबसे बेहतर।</string>
+    <string name="export_jpg_title">JPG (छोटी फ़ाइल / शेयरिंग)</string>
+    <string name="export_jpg_desc">WhatsApp, सोशल मीडिया और पासपोर्ट प्रिंट के लिए बेस्ट।</string>
+    <string name="export_success_fmt">%1$s फ़ाइल गैलरी में सेव हुई! (Pictures/AIPhotoStudio)</string>
+    <string name="export_error">फोटो सेव करने में समस्या आई। कृपया फिर कोशिश करें।</string>
+
+    <string name="cd_upload_photo">गैलरी से फोटो अपलोड करें</string>
+    <string name="cd_send_message">संदेश भेजें</string>
+    <string name="cd_download_photo">एडिट फोटो डाउनलोड करें</string>
+    <string name="cd_share_photo">फोटो शेयर करें</string>
+    <string name="cd_zero_cost_info">₹0 बजट और तकनीकी सीमाएँ देखें</string>
+    <string name="cd_undo">पिछला बदलाव वापस लें</string>
+    <string name="cd_compare">पुरानी और नई फोटो की तुलना करें</string>
+    <string name="cd_preview_image">फोटो प्रीव्यू</string>
+    <string name="cd_add_overlay">फोटो पर टेक्स्ट जोड़ें</string>
+</resources>
