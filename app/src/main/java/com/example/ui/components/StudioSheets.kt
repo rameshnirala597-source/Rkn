@@ -504,6 +504,7 @@ fun PhotoSourcePickerSheet(
     onPickGalleryAllApps: () -> Unit,
     onPickPhotoPicker: () -> Unit,
     onTakeCameraPhoto: () -> Unit,
+    onUseSamplePhoto: (() -> Unit)? = null,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
@@ -514,6 +515,7 @@ fun PhotoSourcePickerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp),
@@ -540,10 +542,24 @@ fun PhotoSourcePickerSheet(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = "अगर Google Photos खाली दिख रहा है, तो नीचे 'फाइल मैनेजर' चुनें — वहाँ Downloads, Pictures, Documents और इंटरनल स्टोरेज की सभी फोटो दिखेंगी (बिना किसी अतिरिक्त परमिशन के)।",
+                    text = "प्रीव्यू एम्युलेटर में अक्सर कोई फोटो सेव नहीं होती इसलिए गैलरी खाली दिखती है। नीचे 'फाइल मैनेजर' में बाएँ मेनू (☰) से Downloads/Pictures देखें — या तुरंत टेस्ट करने के लिए 'डेमो फोटो' चुनें।",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.padding(12.dp),
+                )
+            }
+
+            if (!isForBackground && onUseSamplePhoto != null) {
+                SourceOptionRow(
+                    icon = Icons.Rounded.VerifiedUser,
+                    title = "डेमो फोटो से तुरंत टेस्ट करें",
+                    subtitle = "गैलरी खाली होने पर ऐप की एडिटिंग व डाउनलोड जाँचने के लिए",
+                    isPrimary = true,
+                    testTag = "source_sample_photo_button",
+                    onClick = {
+                        onDismiss()
+                        onUseSamplePhoto()
+                    },
                 )
             }
 
@@ -551,7 +567,7 @@ fun PhotoSourcePickerSheet(
                 icon = Icons.Rounded.FolderOpen,
                 title = "फाइल मैनेजर (Files / स्टोरेज)",
                 subtitle = "Downloads, Pictures, Documents, SD कार्ड आदि से चुनें",
-                isPrimary = true,
+                isPrimary = isForBackground || onUseSamplePhoto == null,
                 testTag = "source_file_manager_button",
                 onClick = {
                     onDismiss()

@@ -54,6 +54,22 @@ object BitmapUtils {
                     decoded = BitmapFactory.decodeFileDescriptor(pfd.fileDescriptor, null, decodeOptions)
                 }
             }
+            if (decoded == null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                decoded = runCatching {
+                    val source = android.graphics.ImageDecoder.createSource(context.contentResolver, uri)
+                    android.graphics.ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                        decoder.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+                        val maxSide = max(info.size.width, info.size.height)
+                        if (maxSide > maxDimension) {
+                            val scale = maxDimension.toFloat() / maxSide.toFloat()
+                            decoder.setTargetSize(
+                                max(1, (info.size.width * scale).toInt()),
+                                max(1, (info.size.height * scale).toInt()),
+                            )
+                        }
+                    }
+                }.getOrNull()
+            }
             val safeDecoded = decoded ?: return@withContext null
 
             val rotation = readExifRotation(context, uri)

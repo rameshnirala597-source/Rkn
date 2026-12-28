@@ -192,51 +192,104 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     it.copy(
                         isLoadingPhoto = false,
                         processingLabelHindi = "",
-                        snackbarMessage = "फोटो लोड नहीं हो सकी। कोई दूसरी JPG/PNG फोटो चुनें।",
+                        snackbarMessage = "यह फ़ाइल लोड नहीं हो सकी। कृपया JPG, PNG या WebP फोटो चुनें।",
+                        messages = it.messages + ChatMessage(
+                            sender = MessageSender.ASSISTANT,
+                            badge = MessageBadge.HONEST_LIMIT,
+                            text = "चुनी गई फ़ाइल से फोटो नहीं पढ़ी जा सकी (यह सपोर्टेड इमेज फ़ॉर्मेट नहीं है या फ़ाइल खाली/लोकल नहीं है)। कृपया दूसरी JPG/PNG फोटो चुनें या नीचे 'डेमो फोटो से टेस्ट करें' टैप करें।",
+                        ),
                     )
                 }
                 return@launch
             }
 
-            // Cancel any in-flight render of the previous photo before resetting caches
-            renderJob?.cancel()
-            renderJob = null
-            bitmapMutex.withLock {
-                compositor.clearCaches()
-                baseMask = null
-                manualMaskDelta = null
-                healLayerBitmap = null
-            }
-            undoStack.clear()
+            applyLoadedBitmap(bitmap, sourceLabel = "फोटो अपलोड हो गई (${bitmap.width}×${bitmap.height})!")
+        }
+    }
 
+    fun loadSampleDrawablePhoto(@androidx.annotation.DrawableRes resId: Int) {
+        viewModelScope.launch {
             _uiState.update {
                 it.copy(
-                    originalBitmap = bitmap,
-                    previewBitmap = bitmap,
-                    isLoadingPhoto = false,
-                    processingLabelHindi = "",
-                    hasMask = false,
-                    usedChromaFallback = false,
-                    background = BackgroundOption.Original,
-                    filter = ColorFilterPreset.NONE,
-                    adjustments = AdjustmentParams(),
-                    overlays = emptyList(),
-                    brushMode = BrushMode.NONE,
-                    isCompareMode = false,
-                    canUndo = false,
-                    messages = it.messages + ChatMessage(
-                        sender = MessageSender.ASSISTANT,
-                        badge = MessageBadge.REAL_LOCAL,
-                        text = "फोटो अपलोड हो गई (${bitmap.width}×${bitmap.height})!\nअब आप एक टैप में बैकग्राउंड हटा सकते हैं, नया बैकग्राउंड लगा सकते हैं या हिंदी में आदेश दे सकते हैं।",
-                        quickActions = listOf(
-                            QuickActionChip("बैकग्राउंड हटाओ", "बैकग्राउंड हटाओ"),
-                            QuickActionChip("सफेद पासपोर्ट", "सफेद पासपोर्ट बैकग्राउंड लगाओ"),
-                            QuickActionChip("पोर्ट्रेट ब्लर", "पोर्ट्रेट ब्लर करो"),
-                            QuickActionChip("HD सुधार", "क्वालिटी बढ़ाओ"),
-                        ),
-                    ),
+                    isLoadingPhoto = true,
+                    processingLabelHindi = "डेमो फोटो लोड हो रही है...",
                 )
             }
+            val bitmap = withContext(Dispatchers.IO) {
+                val decoded = android.graphics.BitmapFactory.decodeResource(appContext.resources, resId)
+                if (decoded == null) null
+                else {
+                    val maxDim = 1080
+                    val largest = max(decoded.width, decoded.height)
+                    if (largest > maxDim) {
+                        val scale = maxDim.toFloat() / largest.toFloat()
+                        android.graphics.Bitmap.createScaledBitmap(
+                            decoded,
+                            max(1, (decoded.width * scale).toInt()),
+                            max(1, (decoded.height * scale).toInt()),
+                            true,
+                        )
+                    } else if (decoded.config != Bitmap.Config.ARGB_8888) {
+                        decoded.copy(Bitmap.Config.ARGB_8888, false)
+                    } else decoded
+                }
+            }
+            if (bitmap == null) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingPhoto = false,
+                        processingLabelHindi = "",
+                        snackbarMessage = "डेमो फोटो लोड नहीं हो सकी।",
+                    )
+                }
+                return@launch
+            }
+            applyLoadedBitmap(
+                bitmap,
+                sourceLabel = "डेमो फोटो लोड हो गई (${bitmap.width}×${bitmap.height})! अब आप फ़िल्टर, HD सुधार, ब्रश, टेक्स्ट, तुलना और PNG/JPG डाउनलोड तुरंत टेस्ट कर सकते हैं।",
+            )
+        }
+    }
+
+    private suspend fun applyLoadedBitmap(bitmap: Bitmap, sourceLabel: String) {
+        // Cancel any in-flight render of the previous photo before resetting caches
+        renderJob?.cancel()
+        renderJob = null
+        bitmapMutex.withLock {
+            compositor.clearCaches()
+            baseMask = null
+            manualMaskDelta = null
+            healLayerBitmap = null
+        }
+        undoStack.clear()
+
+        _uiState.update {
+            it.copy(
+                originalBitmap = bitmap,
+                previewBitmap = bitmap,
+                isLoadingPhoto = false,
+                processingLabelHindi = "",
+                hasMask = false,
+                usedChromaFallback = false,
+                background = BackgroundOption.Original,
+                filter = ColorFilterPreset.NONE,
+                adjustments = AdjustmentParams(),
+                overlays = emptyList(),
+                brushMode = BrushMode.NONE,
+                isCompareMode = false,
+                canUndo = false,
+                messages = it.messages + ChatMessage(
+                    sender = MessageSender.ASSISTANT,
+                    badge = MessageBadge.REAL_LOCAL,
+                    text = "$sourceLabel\nअब आप एक टैप में एडिट कर सकते हैं या हिंदी में आदेश दे सकते हैं।",
+                    quickActions = listOf(
+                        QuickActionChip("HD सुधार", "क्वालिटी बढ़ाओ"),
+                        QuickActionChip("गोल्डन आवर", "गोल्डन आवर"),
+                        QuickActionChip("तुलना करें", "तुलना करो"),
+                        QuickActionChip("डाउनलोड करें", "डाउनलोड करो"),
+                    ),
+                ),
+            )
         }
     }
 

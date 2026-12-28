@@ -382,6 +382,9 @@ fun StudioScreen(
             onPickGalleryAllApps = launchGalleryAllApps,
             onPickPhotoPicker = launchPhotoPicker,
             onTakeCameraPhoto = launchCamera,
+            onUseSamplePhoto = {
+                viewModel.loadSampleDrawablePhoto(R.drawable.img_bg_nature_golden)
+            },
         )
     }
 }
